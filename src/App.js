@@ -1,23 +1,59 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import data from "./data/characters";
+import AnimeList from "./components/AnimeList";
+import CharacterList from "./components/CharacterList";
+import CharacterProfile from "./components/CharacterProfile";
+import "./index.css";
 
 function App() {
+  const [selectedAnime, setSelectedAnime] = useState(null);
+  const [selectedCharacter, setSelectedCharacter] = useState(null);
+  const [search, setSearch] = useState("");
+
+  const filteredAnime = data.filter((anime) =>
+    anime.animeName.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div
+      className="app"
+      style={{ backgroundColor: selectedAnime?.theme || "#0f172a" }}
+    >
+      <h1>Anime Explorer</h1>
+
+      {!selectedAnime && (
+        <>
+          <input
+            className="search"
+            placeholder="Search anime..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <AnimeList animeData={filteredAnime} onSelect={setSelectedAnime} />
+        </>
+      )}
+
+      {selectedAnime && !selectedCharacter && (
+        <>
+          <button className="back-btn" onClick={() => setSelectedAnime(null)}>
+            ← Back to Anime
+          </button>
+
+          <h2>{selectedAnime.animeName}</h2>
+
+          <CharacterList
+            characters={selectedAnime.characters}
+            onSelect={setSelectedCharacter}
+          />
+        </>
+      )}
+
+      {selectedCharacter && (
+        <CharacterProfile
+          character={selectedCharacter}
+          onClose={() => setSelectedCharacter(null)}
+        />
+      )}
     </div>
   );
 }
